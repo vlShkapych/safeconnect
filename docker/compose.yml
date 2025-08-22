@@ -1,0 +1,30 @@
+version: "3.9"
+
+services:
+  devcontainer:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    volumes:
+      - ..:/workspace                     # 👈 mount whole project
+    working_dir: /workspace
+    command: sleep infinity
+    depends_on:
+      - postgresdb
+
+  postgresdb:
+    container_name: postgrescontainer
+    image: postgres:16.1
+    restart: always
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: user
+      POSTGRES_DB: safecondatabase
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgresvolume:/var/lib/postgresql/data
+      - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql
+
+volumes:
+  postgresvolume:
